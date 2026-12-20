@@ -7,7 +7,7 @@ set -euo pipefail
 
 SOURCE_PATH="/volume1/Folder"
 BUCKET="bucketname"
-KEY="devicename-folder-$(date +"%Y-%m-%d-%H-%M-%S").tar.age"
+KEY="devicename-folder-$(date -u +%Y-%m-%dT%H-%M-%SZ).tar.age"
 DEST_PATH="s3://$BUCKET/$KEY"
 EXPECTED_SIZE="$((1 * 1024 * 1024 * 1024 * 1024))" # 1 TB
 STORAGE_CLASS="DEEP_ARCHIVE" # See https://docs.aws.amazon.com/cli/latest/reference/s3/cp.html
@@ -26,7 +26,7 @@ echo "Backup marked complete: $DEST_PATH"
 # Restore manually in Bash, one step at a time:
 # 1. Set the bucket and exact key of a backup tagged BackupStatus=Complete.
 # BUCKET="bucketname"
-# KEY="devicename-folder-2026-01-01-00-00-00.tar.age"
+# KEY="devicename-folder-2026-01-01T00-00-00Z.tar.age"
 #
 # 2. Request a temporary copy from Deep Archive (retrieval charges apply).
 # aws s3api restore-object --bucket "$BUCKET" --key "$KEY" \
