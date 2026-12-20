@@ -23,5 +23,19 @@ aws s3api put-object-tagging --bucket "$BUCKET" --key "$KEY" \
     --tagging 'TagSet=[{Key=BackupStatus,Value=Complete}]'
 echo "Backup marked complete: $DEST_PATH"
 
-# Instructions to decrypt and extract the file from s3:
-# aws s3 cp "s3://bucket-name/foo.tar.age - | age -d - | tar xvf -
+# Restore manually in Bash, one step at a time:
+# 1. Set the bucket and exact key of a backup tagged BackupStatus=Complete.
+# BUCKET="bucketname"
+# KEY="devicename-folder-2026-01-01-00-00-00.tar.age"
+#
+# 2. Request a temporary copy from Deep Archive (retrieval charges apply).
+# aws s3api restore-object --bucket "$BUCKET" --key "$KEY" \
+#     --restore-request '{"Days":7,"GlacierJobParameters":{"Tier":"Standard"}}'
+#
+# 3. Repeat this check until it shows ongoing-request="false".
+# aws s3api head-object --bucket "$BUCKET" --key "$KEY" --query Restore --output text
+#
+# 4. Before the copy expires, extract into a new directory. Enter the age passphrase when prompted.
+# set -o pipefail
+# RESTORE_DIR="/volume1/restore"
+# mkdir "$RESTORE_DIR" && aws s3 cp "s3://$BUCKET/$KEY" - | age -d | tar -xf - -C "$RESTORE_DIR"
